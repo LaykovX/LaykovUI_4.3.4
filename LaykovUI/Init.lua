@@ -67,11 +67,16 @@ ev:SetScript("OnEvent", ns.GC("Init:48 OnEvent", function(_, event, arg1)
         -- (the addon itself stays enabled: the interface options call into it)
         if ns.IS_CATA and not InCombatLockdown() then
             pcall(function()
-                if GetCVar("useCompactPartyFrames") == "1" then SetCVar("useCompactPartyFrames", "0") end
                 local _, _, _, enabled = GetAddOnInfo("Blizzard_CompactRaidFrames")
                 if not enabled then
                     EnableAddOn("Blizzard_CompactRaidFrames")   -- an earlier version of LaykovUI disabled it
                     ns.Print("Blizzard Compact Raid Frames enabled again: type /reload once for it to take effect.")
+                    return
+                end
+                if GetCVar("useCompactPartyFrames") == "1" then
+                    -- the option's handler calls into that (load on demand) addon: it has to be loaded before the CVar changes
+                    if not CompactRaidFrameManager_UpdateShown then LoadAddOn("Blizzard_CompactRaidFrames") end
+                    if CompactRaidFrameManager_UpdateShown then SetCVar("useCompactPartyFrames", "0") end
                 end
             end)
         end
