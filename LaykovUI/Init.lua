@@ -63,15 +63,15 @@ ev:SetScript("OnEvent", ns.GC("Init:48 OnEvent", function(_, event, arg1)
         end
     elseif event == "PLAYER_LOGIN" then
         GameMenuButton()
-        -- Cataclysm: this version has its own party / raid frames, so Blizzard's Compact Raid Frames are not wanted
-        -- (their secure code is also what reports ADDON_ACTION_BLOCKED at a duel or a group change)
+        -- Cataclysm: this version has its own party / raid frames, so Blizzard's raid style party frames are turned off
+        -- (the addon itself stays enabled: the interface options call into it)
         if ns.IS_CATA and not InCombatLockdown() then
             pcall(function()
                 if GetCVar("useCompactPartyFrames") == "1" then SetCVar("useCompactPartyFrames", "0") end
                 local _, _, _, enabled = GetAddOnInfo("Blizzard_CompactRaidFrames")
-                if enabled then
-                    DisableAddOn("Blizzard_CompactRaidFrames")
-                    ns.Print("Blizzard Compact Raid Frames disabled: type /reload once for it to take effect.")
+                if not enabled then
+                    EnableAddOn("Blizzard_CompactRaidFrames")   -- an earlier version of LaykovUI disabled it
+                    ns.Print("Blizzard Compact Raid Frames enabled again: type /reload once for it to take effect.")
                 end
             end)
         end
